@@ -45,9 +45,10 @@ extension IETF.RFC.`8017`.RSASSA.PSS: ISO.`8825`.DER.Parseable {
             switch hash {
             case IETF.RFC.`8017`.Identifier.sha256: function = .sha256
             case IETF.RFC.`8017`.Identifier.sha384: function = .sha384
+            case IETF.RFC.`8017`.Identifier.sha512: function = .sha512
 
             default:
-                throw ISO.`8824`.Error.invalidASN1Object(reason: "RSASSA-PSS hash must be SHA-256 or SHA-384")
+                throw ISO.`8824`.Error.invalidASN1Object(reason: "RSASSA-PSS hash must be SHA-256, SHA-384 or SHA-512")
             }
             guard mask == hash else {
                 throw ISO.`8824`.Error.invalidASN1Object(reason: "RSASSA-PSS MGF1 hash must be the message hash")
