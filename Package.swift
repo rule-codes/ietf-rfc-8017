@@ -20,6 +20,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/integer", branch: "main"),
         .package(url: "https://github.com/rule-codes/nist-fips-180-4", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8824", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8825", branch: "main"),
     ],
     targets: [
         .target(
@@ -30,12 +32,16 @@ let package = Package(
                 .product(name: "Integer", package: "integer"),
                 .product(name: "FIPS 180-4", package: "nist-fips-180-4"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "ISO 8824", package: "iso-8824"),
+                .product(name: "ISO 8825", package: "iso-8825"),
             ]
         ),
         .testTarget(
             name: "IETF RFC 8017 Tests",
             dependencies: [
-                .target(name: "IETF RFC 8017")
+                .target(name: "IETF RFC 8017"),
+                .product(name: "ISO 8824", package: "iso-8824"),
+                .product(name: "ISO 8825", package: "iso-8825"),
             ]
         ),
     ],
