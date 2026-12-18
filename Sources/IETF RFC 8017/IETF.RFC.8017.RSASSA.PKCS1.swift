@@ -34,3 +34,23 @@ extension IETF.RFC.`8017`.RSASSA.PKCS1 {
         return encoded
     }
 }
+
+extension IETF.RFC.`8017`.RSASSA.PKCS1 {
+
+    public func sign(_ message: [UInt8], key: IETF.RFC.`8017`.PrivateKey) -> [UInt8]? {
+        var generator = SystemRandomNumberGenerator()
+        return sign(message, key: key, using: &generator)
+    }
+
+    public func sign(
+        _ message: [UInt8],
+        key: IETF.RFC.`8017`.PrivateKey,
+        using generator: inout some RandomNumberGenerator
+    ) -> [UInt8]? {
+        let length = key.publicKey.length
+        guard let encoded = encoding(message, length: length),
+            let s = IETF.RFC.`8017`.signing(IETF.RFC.`8017`.integer(encoded), key: key, using: &generator)
+        else { return nil }
+        return IETF.RFC.`8017`.octets(s, length: length)
+    }
+}
