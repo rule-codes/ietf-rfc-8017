@@ -27,6 +27,23 @@ extension IETF.RFC.`8017` {
         return rest.isZero ? octets : nil
     }
 
+    static func length(of value: Integer) -> Int {
+        var count = 1
+        var rest = value
+        let radix = Integer(256)
+        while true {
+            let division: (quotient: Integer, remainder: Integer)
+            do throws(Integer.Error) {
+                division = try rest.quotientAndRemainder(dividingBy: radix)
+            } catch {
+                return count
+            }
+            guard !division.quotient.isZero else { return count }
+            rest = division.quotient
+            count += 1
+        }
+    }
+
     static func verification(_ signature: [UInt8], key: Key) -> Integer? {
         guard signature.count == key.length else { return nil }
         let s = integer(signature)

@@ -128,3 +128,19 @@ extension `IETF.RFC.8017 Tests`.Test.Unit {
         #expect(throws: ISO.`8824`.Error.self) { try IETF.RFC.`8017`.Key(derEncoded: even) }
     }
 }
+
+extension `IETF.RFC.8017 Tests`.Test.Unit {
+
+    @Test
+    func `an RSAPublicKey written as DER is the RSAPublicKey it was read from`() throws {
+        let encoded = hex(
+            """
+            30818902818100af057cdeae7c5c0d410a756d2a0097019bdbb167493b81ddf5f042546c800449d2d6f70a439f6d88
+            d562ccd00c14090cf8c615e4c29ef106b344dab9f5bcc03d58438969ff8a7a347cd3d717b4b1672a5861bd96c74838
+            3a45a205b3fa754b00b4ec83068bf863607527b14fc915d7d0dfd4539f5b1c0d9e55e35c489cb4beb50203010001
+            """
+        )
+        let key = try IETF.RFC.`8017`.Key(derEncoded: encoded)
+        #expect(key.der == encoded)
+    }
+}
