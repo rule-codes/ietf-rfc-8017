@@ -6,6 +6,14 @@
     import Testing
 
     private enum Fixture {
+        static func made<Value, Failure: Swift.Error>(_ make: () throws(Failure) -> Value) -> Value {
+            do throws(Failure) {
+                return try make()
+            } catch {
+                preconditionFailure("the fixture is not valid: \(error)")
+            }
+        }
+
         static func octets(_ hex: Swift.String) -> [UInt8] {
             let digits = Array(hex.utf8)
             func value(_ digit: UInt8) -> UInt8 { digit <= 57 ? digit - 48 : digit - 87 }
@@ -37,11 +45,11 @@
         static let message = Array("rule.codes counts".utf8)
         static let salt = [UInt8](repeating: 7, count: 32)
 
-        static let privateNode = try! ISO.`8825`.DER.parse(privateDER)
-        static let publicNode = try! ISO.`8825`.DER.parse(publicDER)
-        static let pssNode = try! ISO.`8825`.DER.parse(pssDER)
-        static let algorithmNode = try! ISO.`8825`.DER.parse(algorithmDER)
-        static let nullNode = try! ISO.`8825`.DER.parse([0x05, 0x00])
+        static let privateNode = made { try ISO.`8825`.DER.parse(privateDER) }
+        static let publicNode = made { try ISO.`8825`.DER.parse(publicDER) }
+        static let pssNode = made { try ISO.`8825`.DER.parse(pssDER) }
+        static let algorithmNode = made { try ISO.`8825`.DER.parse(algorithmDER) }
+        static let nullNode = made { try ISO.`8825`.DER.parse([0x05, 0x00]) }
         static let privateKey = IETF.RFC.`8017`.PrivateKey(
             modulus: modulus,
             publicExponent: publicExponent,
