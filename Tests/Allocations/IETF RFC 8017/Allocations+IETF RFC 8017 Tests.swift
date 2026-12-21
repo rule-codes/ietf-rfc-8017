@@ -99,40 +99,60 @@
         @Test
         func `Key init derEncoded by hand`() {
             Self.record("IETF.RFC.`8017`.Key.init(derEncoded:)", expected: 420) {
-                Benchmark.consume(try? IETF.RFC.`8017`.Key(derEncoded: Fixture.publicNode))
+                do throws(ISO.`8824`.Error) {
+                    Benchmark.consume(try IETF.RFC.`8017`.Key(derEncoded: Fixture.publicNode))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
         @Test
         func `PrivateKey init derEncoded by hand`() {
             Self.record("IETF.RFC.`8017`.PrivateKey.init(derEncoded:)", expected: 2200) {
-                Benchmark.consume(try? IETF.RFC.`8017`.PrivateKey(derEncoded: Fixture.privateNode))
+                do throws(ISO.`8824`.Error) {
+                    Benchmark.consume(try IETF.RFC.`8017`.PrivateKey(derEncoded: Fixture.privateNode))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
         @Test
         func `PSS init derEncoded by hand`() {
             Self.record("IETF.RFC.`8017`.RSASSA.PSS.init(derEncoded:)", expected: 0) {
-                Benchmark.consume(try? IETF.RFC.`8017`.RSASSA.PSS(derEncoded: Fixture.pssNode))
+                do throws(ISO.`8824`.Error) {
+                    Benchmark.consume(try IETF.RFC.`8017`.RSASSA.PSS(derEncoded: Fixture.pssNode))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
         @Test
         func `Algorithm init derEncoded by hand`() {
             Self.record("IETF.RFC.`8017`.Algorithm.init(derEncoded:)", expected: 0) {
-                Benchmark.consume(try? IETF.RFC.`8017`.Algorithm(derEncoded: Fixture.algorithmNode))
+                do throws(ISO.`8824`.Error) {
+                    Benchmark.consume(try IETF.RFC.`8017`.Algorithm(derEncoded: Fixture.algorithmNode))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
         @Test
         func `Algorithm init identifier by hand`() {
             Self.record("IETF.RFC.`8017`.Algorithm.init(identifier:parameters:)", expected: 0) {
-                Benchmark.consume(
-                    try? IETF.RFC.`8017`.Algorithm(
-                        identifier: IETF.RFC.`8017`.Identifier.rsaEncryption,
-                        parameters: Fixture.nullNode
+                do throws(ISO.`8824`.Error) {
+                    Benchmark.consume(
+                        try IETF.RFC.`8017`.Algorithm(
+                            identifier: IETF.RFC.`8017`.Identifier.rsaEncryption,
+                            parameters: Fixture.nullNode
+                        )
                     )
-                )
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -140,7 +160,11 @@
         func `Key serialize by hand`() {
             Self.record("IETF.RFC.`8017`.Key.serialize(into:)", expected: 320) {
                 var coder = ISO.`8825`.DER.Serializer()
-                Benchmark.consume(try? Fixture.publicKey.serialize(into: &coder))
+                do throws(ISO.`8824`.Error) {
+                    Benchmark.consume(try Fixture.publicKey.serialize(into: &coder))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
