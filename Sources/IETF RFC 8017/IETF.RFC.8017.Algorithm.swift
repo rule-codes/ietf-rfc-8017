@@ -3,7 +3,7 @@ public import ISO_8825
 
 extension IETF.RFC.`8017` {
 
-    @frozen public enum Algorithm: Sendable {
+    @frozen public enum Algorithm {
 
         case encryption
 

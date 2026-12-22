@@ -117,6 +117,19 @@ extension `IETF.RFC.8017 Tests`.Test.Unit {
     }
 
     @Test
+    func `RSASSA-PSS parameters that write the trailer field are refused`() throws {
+        let parameters = """
+            304606092a864886f70d01010a3039a00f300d06096086480165030402010500a11c301a06092a864886f70d01\
+            0108300d06096086480165030402010500a203020120a3030201
+            """
+        for trailer in ["01", "02"] {
+            #expect(throws: ISO.`8824`.Error.self) {
+                try IETF.RFC.`8017`.Algorithm(derEncoded: hex(parameters + trailer))
+            }
+        }
+    }
+
+    @Test
     func `an RSAPublicKey with a negative or even modulus is refused`() throws {
         let modulus = [UInt8](repeating: 0xff, count: 64)
         let exponent: [UInt8] = [0x02, 0x03, 0x01, 0x00, 0x01]

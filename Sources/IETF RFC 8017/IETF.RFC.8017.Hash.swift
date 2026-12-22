@@ -1,6 +1,6 @@
 extension IETF.RFC.`8017` {
 
-    @frozen public struct Hash: Sendable {
+    @frozen public struct Hash {
 
         public let outputLength: Int
 

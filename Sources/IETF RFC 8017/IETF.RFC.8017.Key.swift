@@ -1,6 +1,6 @@
 extension IETF.RFC.`8017` {
 
-    @frozen public struct Key: Sendable {
+    @frozen public struct Key {
 
         public let modulus: Integer
 
@@ -25,3 +25,6 @@ extension IETF.RFC.`8017` {
         }
     }
 }
+
+extension IETF.RFC.`8017`.Key: Swift.Equatable {}
+extension IETF.RFC.`8017`.Key: Swift.Hashable {}

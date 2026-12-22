@@ -1,6 +1,6 @@
 extension IETF.RFC.`8017`.RSASSA {
 
-    @frozen public struct PKCS1: Sendable {
+    @frozen public struct PKCS1 {
 
         public let hash: IETF.RFC.`8017`.Hash
 

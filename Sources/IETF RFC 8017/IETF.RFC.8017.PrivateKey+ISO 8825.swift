@@ -7,7 +7,7 @@ extension IETF.RFC.`8017`.PrivateKey: ISO.`8825`.DER.Parseable {
         self = try ISO.`8825`.DER.sequence(node, identifier: .sequence) {
             (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> Self in
             let version = try ArraySlice<UInt8>(derEncoded: &nodes)
-            guard version.allSatisfy({ $0 == 0 }) else {
+            guard version.isEmpty else {
                 throw ISO.`8824`.Error.invalidASN1Object(reason: "RSAPrivateKey version must be two-prime")
             }
             let modulus = try ArraySlice<UInt8>(derEncoded: &nodes)

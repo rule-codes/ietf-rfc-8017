@@ -1,6 +1,6 @@
 extension IETF.RFC.`8017` {
 
-    @frozen public struct PrivateKey: Sendable {
+    @frozen public struct PrivateKey {
 
         public let publicKey: Key
 
@@ -118,3 +118,6 @@ extension IETF.RFC.`8017` {
         }
     }
 }
+
+extension IETF.RFC.`8017`.PrivateKey: Swift.Equatable {}
+extension IETF.RFC.`8017`.PrivateKey: Swift.Hashable {}

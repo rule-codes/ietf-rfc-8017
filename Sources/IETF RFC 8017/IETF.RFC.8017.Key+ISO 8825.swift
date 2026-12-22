@@ -26,8 +26,8 @@ extension IETF.RFC.`8017`.Key: ISO.`8825`.DER.Serializable {
         }
         try coder.appendConstructedNode(identifier: .sequence) {
             (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
-            try coder.serialize(modulus[...])
-            try coder.serialize(exponent[...])
+            try coder.serialize(ArraySlice(modulus))
+            try coder.serialize(ArraySlice(exponent))
         }
     }
 }

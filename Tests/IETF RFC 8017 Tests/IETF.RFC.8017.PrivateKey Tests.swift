@@ -122,6 +122,14 @@ extension `IETF.RFC.8017 Tests`.Test.Unit {
     }
 
     @Test
+    func `RSASSA-PSS signatures with a drawn salt verify`() throws {
+        let key = try IETF.RFC.`8017`.PrivateKey(derEncoded: Self.privateKey)
+        let scheme = IETF.RFC.`8017`.RSASSA.PSS(.sha256)
+        let signature = try #require(scheme.sign(Self.signedMessage, key: key))
+        #expect(scheme.verify(signature, for: Self.signedMessage, key: key.publicKey))
+    }
+
+    @Test
     func `RSASSA-PSS with a given salt is deterministic and refuses a salt of another length`() throws {
         let key = try IETF.RFC.`8017`.PrivateKey(derEncoded: Self.privateKey)
         var generator = SystemRandomNumberGenerator()
@@ -140,6 +148,10 @@ extension `IETF.RFC.8017 Tests`.Test.Unit {
         var broken = Self.privateKey
         broken[broken.endIndex - 1] ^= 0x01
         #expect(throws: (any Swift.Error).self) { try IETF.RFC.`8017`.PrivateKey(derEncoded: broken) }
+        var multiprime = Self.privateKey
+        #expect(Array(multiprime[4..<7]) == [0x02, 0x01, 0x00])
+        multiprime[6] = 0x01
+        #expect(throws: (any Swift.Error).self) { try IETF.RFC.`8017`.PrivateKey(derEncoded: multiprime) }
         #expect(key.publicKey.bits == 2048)
     }
 }
