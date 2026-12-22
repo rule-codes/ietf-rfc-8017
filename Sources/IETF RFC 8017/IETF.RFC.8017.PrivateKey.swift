@@ -1,3 +1,6 @@
+internal import Byte
+internal import Cardinal
+
 extension IETF.RFC.`8017` {
 
     @frozen public struct PrivateKey {
@@ -93,7 +96,7 @@ extension IETF.RFC.`8017` {
         var factor = Integer.zero
         var inverse = Integer.zero
         for _ in 0..<64 {
-            let bytes = (0..<public_.length).map { _ in UInt8.random(in: .min ... .max, using: &generator) }
+            let bytes = [UInt8].random(count: Cardinal(UInt(public_.length)), using: &generator)
             guard let candidate = reduced(integer(bytes), modulo: n), candidate > Integer.one,
                 let found = Self.inverse(candidate, modulo: n)
             else { continue }

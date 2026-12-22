@@ -1,3 +1,6 @@
+internal import Byte
+internal import Cardinal
+
 extension IETF.RFC.`8017`.RSASSA {
 
     @frozen public struct PSS {
@@ -65,7 +68,7 @@ extension IETF.RFC.`8017`.RSASSA.PSS {
         key: IETF.RFC.`8017`.PrivateKey,
         using generator: inout some RandomNumberGenerator
     ) -> [UInt8]? {
-        let salt = (0..<saltLength).map { _ in UInt8.random(in: .min ... .max, using: &generator) }
+        let salt = [UInt8].random(count: Cardinal(UInt(saltLength)), using: &generator)
         return sign(message, key: key, salt: salt, using: &generator)
     }
 
