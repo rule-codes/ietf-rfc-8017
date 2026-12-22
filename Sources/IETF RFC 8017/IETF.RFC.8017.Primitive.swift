@@ -2,11 +2,18 @@ extension IETF.RFC.`8017` {
 
     static func integer(_ octets: some Swift.Collection<UInt8>) -> Integer {
         var value = Integer.zero
-        let radix = Integer(256)
+        var chunk: UInt128 = 0
+        var radix: UInt128 = 1
         for octet in octets {
-            value = value * radix + Integer(octet)
+            chunk = chunk << 8 | UInt128(octet)
+            radix <<= 8
+            if radix == 1 << 120 {
+                value = value * Integer(radix) + Integer(chunk)
+                chunk = 0
+                radix = 1
+            }
         }
-        return value
+        return value * Integer(radix) + Integer(chunk)
     }
 
     static func octets(_ value: Integer, length: Int) -> [UInt8]? {
