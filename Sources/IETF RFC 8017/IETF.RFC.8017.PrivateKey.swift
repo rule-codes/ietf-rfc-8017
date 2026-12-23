@@ -66,25 +66,6 @@ extension IETF.RFC.`8017` {
         }
     }
 
-    static func inverse(_ value: Integer, modulo modulus: Integer) -> Integer? {
-        guard var remainder = reduced(value, modulo: modulus) else { return nil }
-        var previousRemainder = modulus
-        var previous = Integer.zero
-        var current = Integer.one
-        while !remainder.isZero {
-            let division: (quotient: Integer, remainder: Integer)
-            do throws(Integer.Error) {
-                division = try previousRemainder.quotientAndRemainder(dividingBy: remainder)
-            } catch {
-                return nil
-            }
-            (previousRemainder, remainder) = (remainder, division.remainder)
-            (previous, current) = (current, previous - division.quotient * current)
-        }
-        guard previousRemainder == Integer.one else { return nil }
-        return reduced(previous, modulo: modulus)
-    }
-
     static func signing(
         _ message: Integer,
         key: PrivateKey,
@@ -93,19 +74,20 @@ extension IETF.RFC.`8017` {
         let public_ = key.publicKey
         let n = public_.modulus
         guard message < n else { return nil }
-        var factor = Integer.zero
-        var inverse = Integer.zero
-        for _ in 0..<64 {
-            let bytes = [UInt8].random(count: Cardinal(UInt(public_.length)), using: &generator)
-            guard let candidate = reduced(Integer(Integer.Natural(bigEndian: bytes)), modulo: n), candidate > Integer.one,
-                let found = Self.inverse(candidate, modulo: n)
-            else { continue }
-            factor = candidate
-            inverse = found
-            break
-        }
-        guard !factor.isZero else { return nil }
         do throws(Integer.Error) {
+            var factor = Integer.zero
+            var inverse = Integer.zero
+            for _ in 0..<64 {
+                let bytes = [UInt8].random(count: Cardinal(UInt(public_.length)), using: &generator)
+                guard let candidate = reduced(Integer(Integer.Natural(bigEndian: bytes)), modulo: n),
+                    candidate > Integer.one,
+                    let found = try candidate.inverse(modulo: n)
+                else { continue }
+                factor = candidate
+                inverse = found
+                break
+            }
+            guard !factor.isZero else { return nil }
             let blinded = try reduced(message * factor.power(public_.exponent, modulo: n), modulo: n)
             guard let blinded else { return nil }
             let m1 = try blinded.power(key.exponent1, modulo: key.prime1)
