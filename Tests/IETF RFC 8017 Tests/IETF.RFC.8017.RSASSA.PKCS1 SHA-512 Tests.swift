@@ -1,6 +1,6 @@
 import IETF_RFC_8017
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 extension `IETF.RFC.8017 Tests`.Test.Unit {

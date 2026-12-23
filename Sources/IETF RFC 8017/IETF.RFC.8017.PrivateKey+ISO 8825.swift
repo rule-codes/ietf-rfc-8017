@@ -1,14 +1,14 @@
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
-extension IETF.RFC.`8017`.PrivateKey: ISO.`8825`.DER.Parseable {
+extension IETF.RFC.`8017`.PrivateKey: ISO.`8825`.`1`.DER.Parseable {
 
-    public init(derEncoded node: ISO.`8825`.Node) throws(ISO.`8824`.Error) {
-        self = try ISO.`8825`.DER.sequence(node, identifier: .sequence) {
-            (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> Self in
+    public init(derEncoded node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) {
+        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: .sequence) {
+            (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
             let version = try ArraySlice<UInt8>(derEncoded: &nodes)
             guard version.isEmpty else {
-                throw ISO.`8824`.Error.invalidASN1Object(reason: "RSAPrivateKey version must be two-prime")
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RSAPrivateKey version must be two-prime")
             }
             let modulus = try ArraySlice<UInt8>(derEncoded: &nodes)
             let publicExponent = try ArraySlice<UInt8>(derEncoded: &nodes)
@@ -30,7 +30,7 @@ extension IETF.RFC.`8017`.PrivateKey: ISO.`8825`.DER.Parseable {
                     coefficient: Array(coefficient)
                 )
             else {
-                throw ISO.`8824`.Error.invalidASN1Object(reason: "RSAPrivateKey is not a valid RSA private key")
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RSAPrivateKey is not a valid RSA private key")
             }
             return key
         }

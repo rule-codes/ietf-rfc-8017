@@ -1,13 +1,13 @@
 import IETF_RFC_8017
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
-func read(_ info: [UInt8]) throws(ISO.`8824`.Error) -> (IETF.RFC.`8017`.Algorithm, IETF.RFC.`8017`.Key) {
-    try ISO.`8825`.DER.sequence(ISO.`8825`.DER.parse(info), identifier: .sequence) {
-        (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) in
+func read(_ info: [UInt8]) throws(ISO.`8824`.`1`.Error) -> (IETF.RFC.`8017`.Algorithm, IETF.RFC.`8017`.Key) {
+    try ISO.`8825`.`1`.DER.sequence(ISO.`8825`.`1`.DER.parse(info), identifier: .sequence) {
+        (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) in
         let algorithm = try IETF.RFC.`8017`.Algorithm(derEncoded: &nodes)
-        let key = try IETF.RFC.`8017`.Key(derEncoded: ISO.`8824`.BitString(derEncoded: &nodes).bytes)
+        let key = try IETF.RFC.`8017`.Key(derEncoded: ISO.`8824`.`1`.BitString(derEncoded: &nodes).bytes)
         return (algorithm, key)
     }
 }
@@ -88,13 +88,13 @@ extension `IETF.RFC.8017 Tests`.Test.Unit {
 
     @Test
     func `algorithm parameters that RFC 8017 does not allow are refused`() throws {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`8017`.Algorithm(derEncoded: hex("300b06092a864886f70d010101"))
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`8017`.Algorithm(derEncoded: hex("300b06092a864886f70d01010a"))
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`8017`.Algorithm(
                 derEncoded: hex("301e06092a864886f70d01010a3011a00f300d06096086480165030402010500")
             )
@@ -103,7 +103,7 @@ extension `IETF.RFC.8017 Tests`.Test.Unit {
             304106092a864886f70d01010a3034a00f300d06096086480165030402010500a11c301a06092a864886f70d01
             0108300d06096086480165030402010500a2030201
             """
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`8017`.Algorithm(derEncoded: hex(parameters + "14"))
         }
         if case .pss(let scheme) = try IETF.RFC.`8017`.Algorithm(derEncoded: hex(parameters + "15")) {
@@ -111,7 +111,7 @@ extension `IETF.RFC.8017 Tests`.Test.Unit {
         } else {
             Issue.record("expected RSASSA-PSS with a salt length of 21")
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`8017`.Algorithm(derEncoded: hex("300906072a8648ce3d0201"))
         }
     }
@@ -123,7 +123,7 @@ extension `IETF.RFC.8017 Tests`.Test.Unit {
             0108300d06096086480165030402010500a203020120a3030201
             """
         for trailer in ["01", "02"] {
-            #expect(throws: ISO.`8824`.Error.self) {
+            #expect(throws: ISO.`8824`.`1`.Error.self) {
                 try IETF.RFC.`8017`.Algorithm(derEncoded: hex(parameters + trailer))
             }
         }
@@ -137,8 +137,8 @@ extension `IETF.RFC.8017 Tests`.Test.Unit {
         let negative = [0x30, 0x47, 0x02, 0x40] + modulus + exponent
         let even = [0x30, 0x48, 0x02, 0x41, 0x00] + modulus.dropLast() + [0xfe] + exponent
         #expect(try IETF.RFC.`8017`.Key(derEncoded: positive).bits == 512)
-        #expect(throws: ISO.`8824`.Error.self) { try IETF.RFC.`8017`.Key(derEncoded: negative) }
-        #expect(throws: ISO.`8824`.Error.self) { try IETF.RFC.`8017`.Key(derEncoded: even) }
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`8017`.Key(derEncoded: negative) }
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`8017`.Key(derEncoded: even) }
     }
 }
 

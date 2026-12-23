@@ -1,8 +1,8 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import IETF_RFC_8017
-    import ISO_8824
-    import ISO_8825
+    import ISO_8824_1
+    import ISO_8825_1
     import Testing
 
     private enum Fixture {
@@ -45,11 +45,11 @@
         static let message = Array("rule.codes counts".utf8)
         static let salt = [UInt8](repeating: 7, count: 32)
 
-        static let privateNode = made { try ISO.`8825`.DER.parse(privateDER) }
-        static let publicNode = made { try ISO.`8825`.DER.parse(publicDER) }
-        static let pssNode = made { try ISO.`8825`.DER.parse(pssDER) }
-        static let algorithmNode = made { try ISO.`8825`.DER.parse(algorithmDER) }
-        static let nullNode = made { try ISO.`8825`.DER.parse([0x05, 0x00]) }
+        static let privateNode = made { try ISO.`8825`.`1`.DER.parse(privateDER) }
+        static let publicNode = made { try ISO.`8825`.`1`.DER.parse(publicDER) }
+        static let pssNode = made { try ISO.`8825`.`1`.DER.parse(pssDER) }
+        static let algorithmNode = made { try ISO.`8825`.`1`.DER.parse(algorithmDER) }
+        static let nullNode = made { try ISO.`8825`.`1`.DER.parse([0x05, 0x00]) }
         static let privateKey = IETF.RFC.`8017`.PrivateKey(
             modulus: modulus,
             publicExponent: publicExponent,
@@ -99,7 +99,7 @@
         @Test
         func `Key init derEncoded by hand`() {
             Self.record("IETF.RFC.`8017`.Key.init(derEncoded:)", expected: 5) {
-                do throws(ISO.`8824`.Error) {
+                do throws(ISO.`8824`.`1`.Error) {
                     Benchmark.consume(try IETF.RFC.`8017`.Key(derEncoded: Fixture.publicNode))
                 } catch {
                     Issue.record(error)
@@ -110,7 +110,7 @@
         @Test
         func `PrivateKey init derEncoded by hand`() {
             Self.record("IETF.RFC.`8017`.PrivateKey.init(derEncoded:)", expected: 40) {
-                do throws(ISO.`8824`.Error) {
+                do throws(ISO.`8824`.`1`.Error) {
                     Benchmark.consume(try IETF.RFC.`8017`.PrivateKey(derEncoded: Fixture.privateNode))
                 } catch {
                     Issue.record(error)
@@ -121,7 +121,7 @@
         @Test
         func `PSS init derEncoded by hand`() {
             Self.record("IETF.RFC.`8017`.RSASSA.PSS.init(derEncoded:)", expected: 0) {
-                do throws(ISO.`8824`.Error) {
+                do throws(ISO.`8824`.`1`.Error) {
                     Benchmark.consume(try IETF.RFC.`8017`.RSASSA.PSS(derEncoded: Fixture.pssNode))
                 } catch {
                     Issue.record(error)
@@ -132,7 +132,7 @@
         @Test
         func `Algorithm init derEncoded by hand`() {
             Self.record("IETF.RFC.`8017`.Algorithm.init(derEncoded:)", expected: 0) {
-                do throws(ISO.`8824`.Error) {
+                do throws(ISO.`8824`.`1`.Error) {
                     Benchmark.consume(try IETF.RFC.`8017`.Algorithm(derEncoded: Fixture.algorithmNode))
                 } catch {
                     Issue.record(error)
@@ -143,7 +143,7 @@
         @Test
         func `Algorithm init identifier by hand`() {
             Self.record("IETF.RFC.`8017`.Algorithm.init(identifier:parameters:)", expected: 0) {
-                do throws(ISO.`8824`.Error) {
+                do throws(ISO.`8824`.`1`.Error) {
                     Benchmark.consume(
                         try IETF.RFC.`8017`.Algorithm(
                             identifier: IETF.RFC.`8017`.Identifier.rsaEncryption,
@@ -159,8 +159,8 @@
         @Test
         func `Key serialize by hand`() {
             Self.record("IETF.RFC.`8017`.Key.serialize(into:)", expected: 10) {
-                var coder = ISO.`8825`.DER.Serializer()
-                do throws(ISO.`8824`.Error) {
+                var coder = ISO.`8825`.`1`.DER.Serializer()
+                do throws(ISO.`8824`.`1`.Error) {
                     Benchmark.consume(try Fixture.publicKey.serialize(into: &coder))
                 } catch {
                     Issue.record(error)
