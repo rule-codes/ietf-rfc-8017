@@ -30,12 +30,12 @@ extension IETF.RFC.`8017` {
             coefficient: [UInt8]
         ) {
             guard let key = Key(modulus: modulus, exponent: publicExponent) else { return nil }
-            let d = IETF.RFC.`8017`.integer(privateExponent)
-            let p = IETF.RFC.`8017`.integer(prime1)
-            let q = IETF.RFC.`8017`.integer(prime2)
-            let dP = IETF.RFC.`8017`.integer(exponent1)
-            let dQ = IETF.RFC.`8017`.integer(exponent2)
-            let qInv = IETF.RFC.`8017`.integer(coefficient)
+            let d = Integer(Integer.Natural(bigEndian: privateExponent))
+            let p = Integer(Integer.Natural(bigEndian: prime1))
+            let q = Integer(Integer.Natural(bigEndian: prime2))
+            let dP = Integer(Integer.Natural(bigEndian: exponent1))
+            let dQ = Integer(Integer.Natural(bigEndian: exponent2))
+            let qInv = Integer(Integer.Natural(bigEndian: coefficient))
             let one = Integer.one
             guard p > one, q > one, p * q == key.modulus, p != q,
                 d > one, d < key.modulus,
@@ -97,7 +97,7 @@ extension IETF.RFC.`8017` {
         var inverse = Integer.zero
         for _ in 0..<64 {
             let bytes = [UInt8].random(count: Cardinal(UInt(public_.length)), using: &generator)
-            guard let candidate = reduced(integer(bytes), modulo: n), candidate > Integer.one,
+            guard let candidate = reduced(Integer(Integer.Natural(bigEndian: bytes)), modulo: n), candidate > Integer.one,
                 let found = Self.inverse(candidate, modulo: n)
             else { continue }
             factor = candidate

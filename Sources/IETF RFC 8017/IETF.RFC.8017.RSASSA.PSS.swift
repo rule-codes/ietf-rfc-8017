@@ -26,7 +26,7 @@ extension IETF.RFC.`8017`.RSASSA.PSS {
     public func verify(_ signature: [UInt8], for message: [UInt8], key: IETF.RFC.`8017`.Key) -> Bool {
         let bits = key.bits - 1
         guard let m = IETF.RFC.`8017`.verification(signature, key: key),
-            let encoded = IETF.RFC.`8017`.octets(m, length: (bits + 7) / 8)
+            let encoded = m.magnitude.bytes(count: (bits + 7) / 8)
         else { return false }
         return consistent(message, encoded, bits: bits)
     }
@@ -81,9 +81,9 @@ extension IETF.RFC.`8017`.RSASSA.PSS {
         let bits = key.publicKey.bits - 1
         guard salt.count == saltLength,
             let encoded = encoding(message, salt: salt, bits: bits),
-            let s = IETF.RFC.`8017`.signing(IETF.RFC.`8017`.integer(encoded), key: key, using: &generator)
+            let s = IETF.RFC.`8017`.signing(Integer(Integer.Natural(bigEndian: encoded)), key: key, using: &generator)
         else { return nil }
-        return IETF.RFC.`8017`.octets(s, length: key.publicKey.length)
+        return s.magnitude.bytes(count: key.publicKey.length)
     }
 
     func encoding(_ message: [UInt8], salt: [UInt8], bits: Int) -> [UInt8]? {
