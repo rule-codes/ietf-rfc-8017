@@ -1,3 +1,5 @@
+internal import CPU
+
 extension IETF.RFC.`8017` {
 
     static func verification(_ signature: [UInt8], key: Key) -> Integer? {
@@ -13,10 +15,12 @@ extension IETF.RFC.`8017` {
 
     static func equal(_ lhs: [UInt8], _ rhs: [UInt8]) -> Bool {
         guard lhs.count == rhs.count else { return false }
+        CPU.Secret.mark(lhs.span.bytes)
+        CPU.Secret.mark(rhs.span.bytes)
         var difference: UInt8 = 0
         for index in lhs.indices {
             difference |= lhs[index] ^ rhs[index]
         }
-        return difference == 0
+        return CPU.Secret.release(difference) == 0
     }
 }

@@ -155,3 +155,102 @@ extension `IETF.RFC.8017 Tests`.Test.Unit {
         #expect(key.publicKey.bits == 2048)
     }
 }
+
+extension `IETF.RFC.8017 Tests`.Test.Unit {
+
+    private static func part(_ range: Range<Int>) -> [UInt8] { Array(privateKey[range]) }
+
+    private static func key(changing changed: Int? = nil) -> IETF.RFC.`8017`.PrivateKey? {
+        var parts = [11..<268, 270..<273, 277..<533, 536..<665, 668..<797, 800..<928, 931..<1060, 1063..<1191].map(part)
+        if let changed { parts[changed][parts[changed].endIndex - 1] ^= 0x02 }
+        return IETF.RFC.`8017`.PrivateKey(
+            modulus: parts[0],
+            publicExponent: parts[1],
+            privateExponent: parts[2],
+            prime1: parts[3],
+            prime2: parts[4],
+            exponent1: parts[5],
+            exponent2: parts[6],
+            coefficient: parts[7]
+        )
+    }
+
+    private static let bare = IETF.RFC.`8017`.PrivateKey(
+        modulus: part(11..<268),
+        publicExponent: part(270..<273),
+        privateExponent: part(277..<533)
+    )
+
+    @Test
+    func `a key without its primes signs as the key with them does`() throws {
+        let whole = try #require(Self.key())
+        let bare = try #require(Self.bare)
+        #expect(whole != bare)
+        #expect(whole.publicKey == bare.publicKey)
+        let scheme = IETF.RFC.`8017`.RSASSA.PKCS1(.sha256)
+        let signature = try #require(scheme.sign(Self.signedMessage, key: bare))
+        #expect(signature == scheme.sign(Self.signedMessage, key: whole))
+        #expect(scheme.verify(signature, for: Self.signedMessage, key: bare.publicKey))
+        var generator = Counter()
+        let salted = IETF.RFC.`8017`.RSASSA.PSS(.sha256)
+        let salt = [UInt8](0..<32)
+        let first = try #require(salted.sign(Self.signedMessage, key: bare, salt: salt, using: &generator))
+        #expect(first == salted.sign(Self.signedMessage, key: whole, salt: salt, using: &generator))
+    }
+
+    @Test(arguments: [0, 1, 3, 4, 5, 6, 7])
+    func `a key with one changed part is refused`(changed: Int) {
+        #expect(Self.key(changing: changed) == nil)
+    }
+
+    @Test
+    func `a key without primes whose exponents do not belong together is refused`() {
+        #expect(
+            IETF.RFC.`8017`.PrivateKey(
+                modulus: Self.part(11..<268),
+                publicExponent: [3],
+                privateExponent: Self.part(277..<533)
+            ) == nil
+        )
+    }
+
+    @Test
+    func `equal keys are equal and hash alike`() throws {
+        let key = try IETF.RFC.`8017`.PrivateKey(derEncoded: Self.privateKey)
+        #expect(key == Self.key())
+        #expect(key.hashValue == Self.key()?.hashValue)
+    }
+
+    @Test
+    func `a signature with a faulty half is not given out`() throws {
+        let modulus = hex("8c84d652b7042099dc04eed18c1fb5a2d93451a521ce7a722dd1d982fadf187555850f42729ae07ca6fe7b3db1e9f703a8aba3909ffd1d91568d8fcc74842923")
+        let exponent = hex("0009458fe73ee3ab1859b6cef1a286e4085c0a207d8a74bca5dde6289d1f8cbf79d0b9f64a8c2d327f88e53c8a3d20a2c008c3f78d96ab3cbb1b7f2da2041861")
+        let faulty = try #require(
+            IETF.RFC.`8017`.PrivateKey(
+                modulus: modulus,
+                publicExponent: [1, 0, 1],
+                privateExponent: exponent,
+                prime1: hex("b32bd8832208de80bdea37b93b6e39535c5d0e1d87d9c06c32e6e510ac31877f"),
+                prime2: hex("c8c601cd3aa5cfd3bab14e800757117724a3db39476235e0ea5ac57348f2105d"),
+                exponent1: hex("2ad179a6ad058d971acbd49151e09f968a663aaf57fdf3fc6795c27c5f8a5ea5"),
+                exponent2: hex("c4f01d424f7de80f3af8c314a89e8a5e410d8d737106efecb054db8b8b090e6d"),
+                coefficient: hex("0d06b519deab76c3d5d060df6f3e30b4d396c69e86b04d8f2b0a0b0be0b26cff")
+            ),
+            "the first prime is a product of two, so the half made with it is wrong"
+        )
+        let whole = try #require(IETF.RFC.`8017`.PrivateKey(modulus: modulus, publicExponent: [1, 0, 1], privateExponent: exponent))
+        let scheme = IETF.RFC.`8017`.RSASSA.PKCS1(.sha256)
+        #expect(scheme.sign(Self.signedMessage, key: faulty) == nil)
+        #expect(scheme.sign(Self.signedMessage, key: whole) != nil)
+    }
+}
+
+private struct Counter: RandomNumberGenerator {
+
+    var value: UInt64 = 0
+
+    mutating func next() -> UInt64 {
+        value += 1
+        return value
+    }
+}

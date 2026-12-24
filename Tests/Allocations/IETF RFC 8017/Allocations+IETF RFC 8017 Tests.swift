@@ -79,7 +79,7 @@
         func `PrivateKey init by hand`() {
             Self.record(
                 "IETF.RFC.`8017`.PrivateKey.init(modulus:publicExponent:privateExponent:prime1:prime2:exponent1:exponent2:coefficient:)",
-                expected: 40
+                expected: 80
             ) {
                 Benchmark.consume(
                     IETF.RFC.`8017`.PrivateKey(
@@ -109,7 +109,7 @@
 
         @Test
         func `PrivateKey init derEncoded by hand`() {
-            Self.record("IETF.RFC.`8017`.PrivateKey.init(derEncoded:)", expected: 40) {
+            Self.record("IETF.RFC.`8017`.PrivateKey.init(derEncoded:)", expected: 80) {
                 do throws(ISO.`8824`.`1`.Error) {
                     Benchmark.consume(try IETF.RFC.`8017`.PrivateKey(derEncoded: Fixture.privateNode))
                 } catch {
@@ -189,14 +189,14 @@
 
         @Test
         func `PKCS1 sign by hand`() {
-            Self.record("IETF.RFC.`8017`.RSASSA.PKCS1.sign(_:key:)", expected: 15000) {
+            Self.record("IETF.RFC.`8017`.RSASSA.PKCS1.sign(_:key:)", expected: 100) {
                 Benchmark.consume(Fixture.pkcs1.sign(Fixture.message, key: Fixture.privateKey))
             }
         }
 
         @Test
         func `PKCS1 sign using by hand`() {
-            Self.record("IETF.RFC.`8017`.RSASSA.PKCS1.sign(_:key:using:)", expected: 15000) {
+            Self.record("IETF.RFC.`8017`.RSASSA.PKCS1.sign(_:key:using:)", expected: 100) {
                 var generator = SystemRandomNumberGenerator()
                 Benchmark.consume(Fixture.pkcs1.sign(Fixture.message, key: Fixture.privateKey, using: &generator))
             }
@@ -204,14 +204,14 @@
 
         @Test
         func `PSS sign by hand`() {
-            Self.record("IETF.RFC.`8017`.RSASSA.PSS.sign(_:key:)", expected: 15000) {
+            Self.record("IETF.RFC.`8017`.RSASSA.PSS.sign(_:key:)", expected: 100) {
                 Benchmark.consume(Fixture.pss.sign(Fixture.message, key: Fixture.privateKey))
             }
         }
 
         @Test
         func `PSS sign using by hand`() {
-            Self.record("IETF.RFC.`8017`.RSASSA.PSS.sign(_:key:using:)", expected: 15000) {
+            Self.record("IETF.RFC.`8017`.RSASSA.PSS.sign(_:key:using:)", expected: 100) {
                 var generator = SystemRandomNumberGenerator()
                 Benchmark.consume(Fixture.pss.sign(Fixture.message, key: Fixture.privateKey, using: &generator))
             }
@@ -219,7 +219,7 @@
 
         @Test
         func `PSS sign salt by hand`() {
-            Self.record("IETF.RFC.`8017`.RSASSA.PSS.sign(_:key:salt:using:)", expected: 15000) {
+            Self.record("IETF.RFC.`8017`.RSASSA.PSS.sign(_:key:salt:using:)", expected: 100) {
                 var generator = SystemRandomNumberGenerator()
                 Benchmark.consume(
                     Fixture.pss.sign(Fixture.message, key: Fixture.privateKey, salt: Fixture.salt, using: &generator)

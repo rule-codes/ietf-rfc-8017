@@ -48,9 +48,7 @@ extension IETF.RFC.`8017`.RSASSA.PKCS1 {
         using generator: inout some RandomNumberGenerator
     ) -> [UInt8]? {
         let length = key.publicKey.length
-        guard let encoded = encoding(message, length: length),
-            let s = IETF.RFC.`8017`.signing(Integer(Integer.Natural(bigEndian: encoded)), key: key, using: &generator)
-        else { return nil }
-        return s.magnitude.bytes(count: length)
+        guard let encoded = encoding(message, length: length) else { return nil }
+        return IETF.RFC.`8017`.signing(encoded, key: key, using: &generator)
     }
 }

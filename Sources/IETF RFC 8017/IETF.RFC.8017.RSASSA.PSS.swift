@@ -80,10 +80,9 @@ extension IETF.RFC.`8017`.RSASSA.PSS {
     ) -> [UInt8]? {
         let bits = key.publicKey.bits - 1
         guard salt.count == saltLength,
-            let encoded = encoding(message, salt: salt, bits: bits),
-            let s = IETF.RFC.`8017`.signing(Integer(Integer.Natural(bigEndian: encoded)), key: key, using: &generator)
+            let encoded = encoding(message, salt: salt, bits: bits)
         else { return nil }
-        return s.magnitude.bytes(count: key.publicKey.length)
+        return IETF.RFC.`8017`.signing(encoded, key: key, using: &generator)
     }
 
     func encoding(_ message: [UInt8], salt: [UInt8], bits: Int) -> [UInt8]? {

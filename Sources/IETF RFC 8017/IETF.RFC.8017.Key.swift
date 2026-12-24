@@ -26,5 +26,10 @@ extension IETF.RFC.`8017` {
     }
 }
 
+extension IETF.RFC.`8017`.Key {
+
+    var octets: [UInt8] { modulus.magnitude.bytes }
+}
+
 extension IETF.RFC.`8017`.Key: Swift.Equatable {}
 extension IETF.RFC.`8017`.Key: Swift.Hashable {}
