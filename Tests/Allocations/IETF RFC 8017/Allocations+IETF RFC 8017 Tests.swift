@@ -97,6 +97,19 @@
         }
 
         @Test
+        func `PrivateKey init without primes by hand`() {
+            Self.record("IETF.RFC.`8017`.PrivateKey.init(modulus:publicExponent:privateExponent:)", expected: 40) {
+                Benchmark.consume(
+                    IETF.RFC.`8017`.PrivateKey(
+                        modulus: Fixture.modulus,
+                        publicExponent: Fixture.publicExponent,
+                        privateExponent: Fixture.privateExponent
+                    )
+                )
+            }
+        }
+
+        @Test
         func `Key init derEncoded by hand`() {
             Self.record("IETF.RFC.`8017`.Key.init(derEncoded:)", expected: 5) {
                 do throws(ISO.`8824`.`1`.Error) {
