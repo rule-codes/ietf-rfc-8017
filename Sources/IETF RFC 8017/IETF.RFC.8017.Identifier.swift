@@ -2,7 +2,7 @@ public import ISO_8824_1
 
 extension IETF.RFC.`8017` {
 
-    @frozen public enum Identifier {}
+    public enum Identifier {}
 }
 
 extension IETF.RFC.`8017`.Identifier {
