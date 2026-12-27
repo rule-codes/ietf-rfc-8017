@@ -24,7 +24,10 @@ extension IETF.RFC.`8017` {
                 let d = IETF.RFC.`8017`.exponent(privateExponent, below: key.octets)
             else { return nil }
             let two = Residue(bigEndian: ([2] as [UInt8]).span, modulo: n)
-            guard two.power(key.exponent.magnitude.bytes.span).power(d.span).equals(two).released else { return nil }
+            let restored = two.power(key.exponent.magnitude.bytes.span).power(d.span)
+            guard
+                IETF.RFC.`8017`.matching({ () throws(Residue.Error) in try restored.equals(two).released }) == true
+            else { return nil }
             self.publicKey = key
             self.modulus = n
             self.exponent = d
@@ -45,14 +48,16 @@ extension IETF.RFC.`8017` {
                 let n = IETF.RFC.`8017`.modulus(key.octets),
                 let d = IETF.RFC.`8017`.exponent(privateExponent, below: key.octets),
                 IETF.RFC.`8017`.exponent([1], below: d) != nil,
-                let factors = Factors(
-                    prime1,
-                    prime2,
-                    exponents: (exponent1, exponent2),
-                    coefficient: coefficient,
-                    key: key,
-                    modulus: n
-                )
+                let factors = IETF.RFC.`8017`.matching({ () throws(Residue.Error) in
+                    try Factors(
+                        prime1,
+                        prime2,
+                        exponents: (exponent1, exponent2),
+                        coefficient: coefficient,
+                        key: key,
+                        modulus: n
+                    )
+                })
             else { return nil }
             self.publicKey = key
             self.modulus = n
@@ -72,24 +77,27 @@ extension IETF.RFC.`8017` {
         let blinding = [UInt8].random(count: 16, using: &generator)
         let exponent = key.publicKey.exponent.magnitude.bytes
         let half = ((key.publicKey.modulus + .one) >> 1).magnitude.bytes
-        return signing(encoded, key: key, exponent: exponent, half: half, blinding: blinding)
+        return matching { () throws(Residue.Error) in
+            try signing(encoded, key: key, exponent: exponent, half: half, blinding: blinding)
+        }
     }
 
+    @inline(never)
     private static func signing(
         _ encoded: [UInt8],
         key: PrivateKey,
         exponent: [UInt8],
         half: [UInt8],
         blinding: [UInt8]
-    ) -> [UInt8]? {
+    ) throws(Residue.Error) -> [UInt8]? {
         CPU.Secret.mark(key.exponent.span.bytes)
         CPU.Secret.mark(blinding.span.bytes)
         let message = Residue(bigEndian: encoded.span, modulo: key.modulus)
         let factor = Residue(bigEndian: ([2] as [UInt8]).span, modulo: key.modulus).power(blinding.span)
         let inverse = Residue(bigEndian: half.span, modulo: key.modulus).power(blinding.span)
-        let blinded = message * factor.power(exponent.span)
-        let signed = (key.factors?.power(blinded) ?? blinded.power(key.exponent.span)) * inverse
-        guard signed.power(exponent.span).equals(message).released else { return nil }
+        let blinded = try message * factor.power(exponent.span)
+        let signed = try (key.factors?.power(blinded) ?? blinded.power(key.exponent.span)) * inverse
+        guard try signed.power(exponent.span).equals(message).released else { return nil }
         let signature = signed.bytes
         CPU.Secret.release(signature.span.bytes)
         return signature

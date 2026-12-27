@@ -11,6 +11,14 @@ extension IETF.RFC.`8017` {
         }
     }
 
+    static func matching<Value>(_ body: () throws(Residue.Error) -> Value?) -> Value? {
+        do throws(Residue.Error) {
+            return try body()
+        } catch {
+            return nil
+        }
+    }
+
     static func exponent(_ value: [UInt8], below bound: [UInt8]) -> [UInt8]? {
         CPU.Secret.mark(value.span.bytes)
         CPU.Secret.mark(bound.span.bytes)
@@ -25,15 +33,15 @@ extension IETF.RFC.`8017` {
         return result
     }
 
-    static func product(_ p: [UInt8], _ q: [UInt8], is n: [UInt8]) -> Bool {
+    static func product(_ p: [UInt8], _ q: [UInt8], is n: [UInt8]) throws(Residue.Error) -> Bool {
         let count = p.count + q.count
         guard count >= n.count else { return false }
         var bound = [UInt8](repeating: 0, count: count + 1)
         bound[0] = 1
         bound[count] = 1
         guard let modulus = modulus(bound) else { return false }
-        let product = Residue(bigEndian: p.span, modulo: modulus) * Residue(bigEndian: q.span, modulo: modulus)
-        return product.equals(Residue(bigEndian: n.span, modulo: modulus)).released
+        let product = try Residue(bigEndian: p.span, modulo: modulus) * Residue(bigEndian: q.span, modulo: modulus)
+        return try product.equals(Residue(bigEndian: n.span, modulo: modulus)).released
     }
 
     static func inverse(_ value: [UInt8], of exponent: [UInt8], modulo modulus: [UInt8]) -> Bool {
