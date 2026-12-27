@@ -216,4 +216,46 @@ import Testing
         let last = Array(modulus.dropLast()) + [0]
         #expect(!IETF.RFC.`8017`.RSASSA.PSS(.sha256).verify(last, for: Parts.message, key: key))
     }
+
+    @Test(
+        arguments: [
+            Wycheproof.Table("pss2048Sha256Mgf10Params", Wycheproof.PSS.pss2048Sha256Mgf10Params),
+            Wycheproof.Table("pss2048Sha256Mgf10", Wycheproof.PSS.pss2048Sha256Mgf10),
+            Wycheproof.Table("pss2048Sha256Mgf132Params", Wycheproof.PSS.pss2048Sha256Mgf132Params),
+            Wycheproof.Table("pss2048Sha256Mgf132", Wycheproof.PSS.pss2048Sha256Mgf132),
+            Wycheproof.Table("pss2048Sha384Mgf148", Wycheproof.PSS.pss2048Sha384Mgf148),
+            Wycheproof.Table("pss3072Sha256Mgf132Params", Wycheproof.PSS.pss3072Sha256Mgf132Params),
+            Wycheproof.Table("pss3072Sha256Mgf132", Wycheproof.PSS.pss3072Sha256Mgf132),
+            Wycheproof.Table("pss4096Sha256Mgf132", Wycheproof.PSS.pss4096Sha256Mgf132),
+            Wycheproof.Table("pss4096Sha384Mgf148", Wycheproof.PSS.pss4096Sha384Mgf148),
+            Wycheproof.Table("pss4096Sha512Mgf132Params", Wycheproof.PSS.pss4096Sha512Mgf132Params),
+            Wycheproof.Table("pss4096Sha512Mgf132", Wycheproof.PSS.pss4096Sha512Mgf132),
+            Wycheproof.Table("pss4096Sha512Mgf164Params", Wycheproof.PSS.pss4096Sha512Mgf164Params),
+            Wycheproof.Table("pss4096Sha512Mgf164", Wycheproof.PSS.pss4096Sha512Mgf164),
+            Wycheproof.Table("pssMiscParams", Wycheproof.PSS.pssMiscParams),
+            Wycheproof.Table("pssMisc", Wycheproof.PSS.pssMisc),
+        ]
+    )
+    func `Wycheproof RSASSA-PSS verification vectors`(_ table: Wycheproof.Table) throws {
+        for group in table.groups {
+            var key = try #require(IETF.RFC.`8017`.Key(modulus: hex(group.modulus), exponent: hex(group.exponent)))
+            var scheme = IETF.RFC.`8017`.RSASSA.PSS(group.hash, saltLength: Cardinal(group.saltLength))
+            if !group.subjectPublicKeyInfo.isEmpty {
+                let (algorithm, parsed) = try read(hex(group.subjectPublicKeyInfo))
+                guard case .pss(let named) = algorithm else {
+                    Issue.record("expected RSASSA-PSS, got \(algorithm)")
+                    continue
+                }
+                #expect(named.hash.outputLength == scheme.hash.outputLength)
+                #expect(named.saltLength == scheme.saltLength)
+                #expect(parsed == key)
+                key = parsed
+                scheme = named
+            }
+            for test in group.tests {
+                let verified = scheme.verify(hex(test.signature), for: hex(test.message), key: key)
+                #expect(verified == test.valid, "\(test.id): \(test.comment)")
+            }
+        }
+    }
 }

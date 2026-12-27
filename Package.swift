@@ -46,7 +46,8 @@ let package = Package(
                 .target(name: "IETF RFC 8017"),
                 .product(name: "ISO 8824-1", package: "iso-8824-1"),
                 .product(name: "ISO 8825-1", package: "iso-8825-1"),
-            ]
+            ],
+            exclude: ["Fixtures"]
         ),
     ],
     swiftLanguageModes: [.v6]

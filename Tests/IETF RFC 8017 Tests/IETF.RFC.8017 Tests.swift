@@ -9,20 +9,6 @@ extension `IETF.RFC.8017 Tests` {
     }
 }
 
-struct Vector {
-    let id: Int
-    let message: [UInt8]
-    let signature: [UInt8]
-    let valid: Bool
-
-    init(_ id: Int, message: [UInt8], signature: [UInt8], valid: Bool) {
-        self.id = id
-        self.message = message
-        self.signature = signature
-        self.valid = valid
-    }
-}
-
 extension `IETF.RFC.8017 Tests`.Test.Unit {
 
     @Test
