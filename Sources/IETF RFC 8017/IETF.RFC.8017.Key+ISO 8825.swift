@@ -19,11 +19,7 @@ extension IETF.RFC.`8017`.Key: ISO.`8825`.`1`.DER.Parseable {
 extension IETF.RFC.`8017`.Key: ISO.`8825`.`1`.DER.Serializable {
 
     public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) {
-        guard let modulus = modulus.magnitude.bytes(count: length),
-            let exponent = exponent.magnitude.bytes(count: max(1, (exponent.length + 7) / 8))
-        else {
-            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RSAPublicKey has an integer that does not fit its length")
-        }
+        let (modulus, exponent) = (octets, exponent.magnitude.bytes)
         try coder.appendConstructedNode(identifier: .sequence) {
             (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
             try coder.serialize(ArraySlice(modulus))

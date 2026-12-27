@@ -15,7 +15,7 @@ extension IETF.RFC.`8017` {
             guard let top = octets.first else { return nil }
             let n = Integer(Integer.Natural(bigEndian: octets))
             let e = Integer(Integer.Natural(bigEndian: exponent))
-            guard n.isOdd, e.isOdd, e > 2, e < n else { return nil }
+            guard n.isOdd, e.isOdd, e > .one, e < n else { return nil }
             let bits = octets.count * 8 - top.leadingZeroBitCount
             guard bits >= 512 else { return nil }
             self.modulus = n
@@ -29,6 +29,11 @@ extension IETF.RFC.`8017` {
 extension IETF.RFC.`8017`.Key {
 
     var octets: [UInt8] { modulus.magnitude.bytes }
+
+    var encoding: (length: Int, low: UInt8) {
+        let bits = bits - 1
+        return ((bits - 1) / 8 + 1, 0xff >> ((8 - bits % 8) % 8))
+    }
 }
 
 extension IETF.RFC.`8017`.Key: Swift.Equatable {}

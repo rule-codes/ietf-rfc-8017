@@ -170,6 +170,22 @@
         }
 
         @Test
+        func `PrivateKey equality by hand`() {
+            Self.record("IETF.RFC.`8017`.PrivateKey.==(_:_:)", expected: 0) {
+                Benchmark.consume(Fixture.privateKey == Fixture.privateKey)
+            }
+        }
+
+        @Test
+        func `PrivateKey hash into by hand`() {
+            Self.record("IETF.RFC.`8017`.PrivateKey.hash(into:)", expected: 0) {
+                var hasher = Hasher()
+                Fixture.privateKey.hash(into: &hasher)
+                Benchmark.consume(hasher)
+            }
+        }
+
+        @Test
         func `Key serialize by hand`() {
             Self.record("IETF.RFC.`8017`.Key.serialize(into:)", expected: 10) {
                 var coder = ISO.`8825`.`1`.DER.Serializer()

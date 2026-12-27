@@ -245,7 +245,7 @@ extension `IETF.RFC.8017 Tests`.Test.Unit {
     }
 }
 
-private struct Counter: RandomNumberGenerator {
+struct Counter: RandomNumberGenerator {
 
     var value: UInt64 = 0
 

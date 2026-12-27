@@ -4,15 +4,11 @@ internal import Residue
 extension IETF.RFC.`8017` {
 
     static func modulus(_ bytes: [UInt8]) -> Residue.Modulus? {
-        do throws(Residue.Modulus.Error) {
-            return try Residue.Modulus(bigEndian: bytes.span)
-        } catch {
-            return nil
-        }
+        matching { () throws(Residue.Modulus.Error) in try Residue.Modulus(bigEndian: bytes.span) }
     }
 
-    static func matching<Value>(_ body: () throws(Residue.Error) -> Value?) -> Value? {
-        do throws(Residue.Error) {
+    static func matching<Value, Failure>(_ body: () throws(Failure) -> Value?) -> Value? {
+        do throws(Failure) {
             return try body()
         } catch {
             return nil
@@ -20,69 +16,84 @@ extension IETF.RFC.`8017` {
     }
 
     static func exponent(_ value: [UInt8], below bound: [UInt8]) -> [UInt8]? {
-        CPU.Secret.mark(value.span.bytes)
-        CPU.Secret.mark(bound.span.bytes)
+        let (value, bound) = (secret(value), secret(bound))
         var excess: UInt8 = 0
-        for index in 0..<max(0, value.count - bound.count) { excess |= value[index] }
+        for byte in value.dropLast(bound.count) { excess |= byte }
         var result = [UInt8](repeating: 0, count: bound.count)
-        for index in 0..<min(value.count, bound.count) {
-            result[bound.count - (index + 1)] = value[value.count - (index + 1)]
-        }
-        let borrow = borrow(result.span, bound.span)
+        var span = result.mutableSpan
+        update(&span, with: value) { _, byte in byte }
+        var borrow: UInt8 = 0
+        for (byte, bound) in zip(result.reversed(), bound.reversed()) { _ = subtract(bound, from: byte, borrow: &borrow) }
         guard CPU.Secret.release(excess) == 0, CPU.Secret.release(borrow) == 1 else { return nil }
         return result
     }
 
     static func product(_ p: [UInt8], _ q: [UInt8], is n: [UInt8]) throws(Residue.Error) -> Bool {
-        let count = p.count + q.count
-        guard count >= n.count else { return false }
-        var bound = [UInt8](repeating: 0, count: count + 1)
-        bound[0] = 1
-        bound[count] = 1
-        guard let modulus = modulus(bound) else { return false }
+        var bound: [UInt8] = []
+        bound.reserveCapacity(p.count + q.count + 1)
+        bound.append(1)
+        for _ in p.dropFirst() { bound.append(0) }
+        for _ in q { bound.append(0) }
+        bound.append(1)
+        guard p.count + q.count >= n.count, let modulus = modulus(bound) else { return false }
         let product = try Residue(bigEndian: p.span, modulo: modulus) * Residue(bigEndian: q.span, modulo: modulus)
         return try product.equals(Residue(bigEndian: n.span, modulo: modulus)).released
     }
 
     static func inverse(_ value: [UInt8], of exponent: [UInt8], modulo modulus: [UInt8]) -> Bool {
-        CPU.Secret.mark(value.span.bytes)
-        CPU.Secret.mark(modulus.span.bytes)
-        var product = [UInt8](repeating: 0, count: modulus.count)
-        var result = product.mutableSpan
-        for index in 0..<(8 * exponent.count) {
-            var carry: UInt16 = 0
-            for index in result.indices.reversed() { carry = add(UInt16(result[index]), carry, to: &result[index]) }
-            reduce(&result, carry: carry, modulo: modulus.span)
-            guard exponent[index / 8] >> UInt8(7 - index % 8) & 1 == 1 else { continue }
-            carry = 0
-            for index in result.indices.reversed() { carry = add(UInt16(value[index]), carry, to: &result[index]) }
-            reduce(&result, carry: carry, modulo: modulus.span)
+        let (value, modulus) = (secret(value), secret(modulus))
+        var bytes = [UInt8](repeating: 0, count: modulus.count)
+        var product = bytes.mutableSpan
+        for byte in exponent {
+            for shift in (0..<8 as Range<UInt8>).reversed() {
+                add(modulus, to: &product, modulo: modulus) { byte, _ in byte }
+                guard byte >> shift & 1 == 1 else { continue }
+                add(value, to: &product, modulo: modulus) { _, value in value }
+            }
         }
-        let last = result.indices.upperBound - 1
-        var difference = result[last] ^ 1
-        for index in 0..<last { difference |= result[index] }
-        return CPU.Secret.release(difference) == 0
+        var difference: UInt8 = 0
+        var expected: UInt8 = 1
+        for byte in bytes.reversed() {
+            difference |= byte ^ expected
+            expected = 0
+        }
+        return CPU.Secret.release(difference | expected) == 0
     }
 
-    private static func add(_ value: UInt16, _ carry: UInt16, to byte: inout UInt8) -> UInt16 {
-        let sum = UInt16(byte) + value + carry
-        byte = UInt8(truncatingIfNeeded: sum)
-        return sum >> 8
+    @inline(__always)
+    private static func add(
+        _ value: [UInt8],
+        to product: inout MutableSpan<UInt8>,
+        modulo modulus: [UInt8],
+        _ term: (UInt8, UInt8) -> UInt8
+    ) {
+        var carry: UInt8 = 0
+        update(&product, with: value) { byte, value in
+            let sum = UInt16(byte) + UInt16(term(byte, value)) + UInt16(carry)
+            carry = UInt8(truncatingIfNeeded: sum >> 8)
+            return UInt8(truncatingIfNeeded: sum)
+        }
+        var smaller: UInt8 = 0
+        update(&product, with: modulus) { byte, modulus in
+            _ = subtract(modulus, from: byte, borrow: &smaller)
+            return byte
+        }
+        let mask = CPU.Secret.mark((smaller & (carry ^ 1)) &- 1)
+        var borrow: UInt8 = 0
+        update(&product, with: modulus) { byte, modulus in subtract(modulus & mask, from: byte, borrow: &borrow) }
     }
 
-    private static func reduce(_ value: inout MutableSpan<UInt8>, carry: UInt16, modulo modulus: Span<UInt8>) {
-        let mask = CPU.Secret.mark((borrow(value.span, modulus) & (carry ^ 1)) &- 1)
-        var borrow: UInt16 = 0
-        for index in value.indices.reversed() {
-            let difference = UInt16(value[index]) &- (UInt16(modulus[index]) & mask) &- borrow
-            value[index] = UInt8(truncatingIfNeeded: difference)
-            borrow = difference >> 15
+    @inline(__always)
+    static func update(_ product: inout MutableSpan<UInt8>, with other: [UInt8], _ step: (UInt8, UInt8) -> UInt8) {
+        for (index, other) in zip(product.indices.reversed(), other.reversed()) {
+            product[index] = step(product[index], other)
         }
     }
 
-    private static func borrow(_ value: Span<UInt8>, _ other: Span<UInt8>) -> UInt16 {
-        var borrow: UInt16 = 0
-        for index in value.indices.reversed() { borrow = (UInt16(value[index]) &- UInt16(other[index]) &- borrow) >> 15 }
-        return borrow
+    @inline(__always)
+    private static func subtract(_ other: UInt8, from byte: UInt8, borrow: inout UInt8) -> UInt8 {
+        let difference = UInt16(byte) &- UInt16(other) &- UInt16(borrow)
+        borrow = UInt8(truncatingIfNeeded: difference >> 15)
+        return UInt8(truncatingIfNeeded: difference)
     }
 }

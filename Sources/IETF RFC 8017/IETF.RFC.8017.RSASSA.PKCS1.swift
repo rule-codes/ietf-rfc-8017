@@ -21,13 +21,13 @@ extension IETF.RFC.`8017`.RSASSA.PKCS1 {
     }
 
     func encoding(_ message: [UInt8], length: Int) -> [UInt8]? {
-        let digest = hash(message)
-        let t = hash.prefix.count + digest.count
-        guard length >= t + 11 else { return nil }
+        guard let digest = hash(message) else { return nil }
+        let padding = length - (hash.prefix.count + digest.count) - 3
+        guard padding >= 8 else { return nil }
         var encoded: [UInt8] = []
         encoded.reserveCapacity(length)
         encoded += [0x00, 0x01]
-        encoded += repeatElement(0xff, count: length - t - 3)
+        for _ in 0..<padding { encoded.append(0xff) }
         encoded.append(0x00)
         encoded += hash.prefix
         encoded += digest

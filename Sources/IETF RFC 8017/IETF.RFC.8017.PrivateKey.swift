@@ -90,13 +90,12 @@ extension IETF.RFC.`8017` {
         half: [UInt8],
         blinding: [UInt8]
     ) throws(Residue.Error) -> [UInt8]? {
-        CPU.Secret.mark(key.exponent.span.bytes)
-        CPU.Secret.mark(blinding.span.bytes)
+        let (secret, blinding) = (IETF.RFC.`8017`.secret(key.exponent), IETF.RFC.`8017`.secret(blinding))
         let message = Residue(bigEndian: encoded.span, modulo: key.modulus)
         let factor = Residue(bigEndian: ([2] as [UInt8]).span, modulo: key.modulus).power(blinding.span)
         let inverse = Residue(bigEndian: half.span, modulo: key.modulus).power(blinding.span)
         let blinded = try message * factor.power(exponent.span)
-        let signed = try (key.factors?.power(blinded) ?? blinded.power(key.exponent.span)) * inverse
+        let signed = try (key.factors?.power(blinded) ?? blinded.power(secret.span)) * inverse
         guard try signed.power(exponent.span).equals(message).released else { return nil }
         let signature = signed.bytes
         CPU.Secret.release(signature.span.bytes)

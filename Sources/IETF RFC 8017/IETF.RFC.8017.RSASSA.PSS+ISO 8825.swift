@@ -53,10 +53,10 @@ extension IETF.RFC.`8017`.RSASSA.PSS: ISO.`8825`.`1`.DER.Parseable {
             guard mask == hash else {
                 throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RSASSA-PSS MGF1 hash must be the message hash")
             }
-            guard salt >= 0 else {
+            guard let salt = UInt(exactly: salt) else {
                 throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RSASSA-PSS salt length must not be negative")
             }
-            return Self(function, saltLength: Cardinal(UInt(salt)))
+            return Self(function, saltLength: Cardinal(salt))
         }
     }
 
