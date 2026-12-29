@@ -74,6 +74,7 @@ extension IETF.RFC.`8017` {
         key: PrivateKey,
         using generator: inout some RandomNumberGenerator
     ) -> [UInt8]? {
+        guard Integer(Integer.Natural(bigEndian: encoded)) < key.publicKey.modulus else { return nil }
         let blinding = [UInt8].random(count: 16, using: &generator)
         let exponent = key.publicKey.exponent.magnitude.bytes
         let half = ((key.publicKey.modulus + .one) >> 1).magnitude.bytes
