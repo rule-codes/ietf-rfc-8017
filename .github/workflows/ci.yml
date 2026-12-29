@@ -26,4 +26,5 @@ jobs:
     name: ci / matrix
     uses: rule-codes/.github/.github/workflows/swift-ci.yml@main
     with:
+      differential: true
       fuzz: true
