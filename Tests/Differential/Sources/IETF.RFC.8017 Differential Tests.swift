@@ -58,8 +58,8 @@
                 let mine = try #require(
                     IETF.RFC.`8017`.PrivateKey(
                         modulus: raw(theirs.modulus),
-                        publicExponent: raw(theirs.publicExponent),
-                        privateExponent: raw(theirs.privateExponent),
+                        publicExponent: raw(theirs.exponent.public),
+                        privateExponent: raw(theirs.exponent.private),
                         prime1: raw(theirs.prime1),
                         prime2: raw(theirs.prime2),
                         exponent1: raw(theirs.exponent1),
@@ -90,7 +90,7 @@
             let message = raw(input)
             let digested = try digest(input)
             let modulus = pair.theirs.modulus
-            let secret = pair.theirs.privateExponent
+            let secret = pair.theirs.exponent.private
             let padding: Test::Test.Differential.Libcrypto.RSA.Padding =
                 saltLength.map { .pss(saltLength: $0) } ?? .pkcs1
             let reference = try rsa.signature(of: digested, key: pair.theirs, algorithm, padding)
