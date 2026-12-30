@@ -19,19 +19,5 @@
     "claim": "unnoticeable",
     "reason": "The two differ only for s equal to the modulus, whose power is 0. `RSASSA.PKCS1.encoding` always holds a 0x01 octet and `RSASSA.PSS.consistent` asks for a last octet 0xbc, so both schemes refuse 0 as they refuse nil.",
     "writer": 9847
-  },
-  {
-    "place": "Sources/IETF RFC 8017/IETF.RFC.8017.Primitive.swift IETF.RFC.`8017`.secret call",
-    "digest": "2baa503ffeebb51e",
-    "claim": "unnoticeable",
-    "reason": "`CPU.Secret.mark` adds no instruction: it only records, in a section the linker leaves out, which register holds the secret. Every result is the same without it; `rule codes secrets` reads the record.",
-    "writer": 9847
-  },
-  {
-    "place": "Sources/IETF RFC 8017/IETF.RFC.8017.PrivateKey.swift IETF.RFC.`8017`.signing call",
-    "digest": "5ca5fba10a7e8e19",
-    "claim": "unnoticeable",
-    "reason": "`CPU.Secret.release` adds no instruction: it only records, in a section the linker leaves out, that the finished signature is no longer secret. Every result is the same without it; `rule codes secrets` reads the record.",
-    "writer": 9847
   }
 ]
