@@ -1,3 +1,4 @@
+import CPU
 import IETF_RFC_8017
 import ISO_8825_1
 import Testing
@@ -16,7 +17,8 @@ struct Parts {
     var coefficient = hex("00be476e0f09e7b63708eff22c855419ad951340a5f823e42174870c2c2e0a5a56")
 
     var key: IETF.RFC.`8017`.PrivateKey? {
-        IETF.RFC.`8017`.PrivateKey(
+        defer { release() }
+        return IETF.RFC.`8017`.PrivateKey(
             modulus: modulus,
             publicExponent: publicExponent,
             privateExponent: privateExponent,
@@ -29,7 +31,14 @@ struct Parts {
     }
 
     var bare: IETF.RFC.`8017`.PrivateKey? {
-        IETF.RFC.`8017`.PrivateKey(modulus: modulus, publicExponent: publicExponent, privateExponent: privateExponent)
+        defer { release() }
+        return IETF.RFC.`8017`.PrivateKey(modulus: modulus, publicExponent: publicExponent, privateExponent: privateExponent)
+    }
+
+    func release() {
+        for part in [modulus, publicExponent, privateExponent, prime1, prime2, exponent1, exponent2, coefficient] {
+            CPU.Secret.release(part.span.bytes)
+        }
     }
 
     static func number(_ bytes: some BidirectionalCollection<UInt8>) -> Integer { Integer(Integer.Natural(bigEndian: bytes)) }

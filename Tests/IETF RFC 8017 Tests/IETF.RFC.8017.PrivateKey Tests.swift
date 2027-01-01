@@ -1,3 +1,4 @@
+import CPU
 import IETF_RFC_8017
 import ISO_8825_1
 import Testing
@@ -238,6 +239,8 @@ extension `IETF.RFC.8017 Tests`.Test.Unit {
             ),
             "the first prime is a product of two, so the half made with it is wrong"
         )
+        CPU.Secret.release(modulus.span.bytes)
+        CPU.Secret.release(exponent.span.bytes)
         let whole = try #require(IETF.RFC.`8017`.PrivateKey(modulus: modulus, publicExponent: [1, 0, 1], privateExponent: exponent))
         let scheme = IETF.RFC.`8017`.RSASSA.PKCS1(.sha256)
         #expect(scheme.sign(Self.signedMessage, key: faulty) == nil)

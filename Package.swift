@@ -44,6 +44,7 @@ let package = Package(
             name: "IETF RFC 8017 Tests",
             dependencies: [
                 .target(name: "IETF RFC 8017"),
+                .product(name: "CPU", package: "cpu"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "NIST FIPS 180", package: "nist-fips-180"),
