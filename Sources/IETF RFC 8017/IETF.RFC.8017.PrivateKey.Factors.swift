@@ -22,8 +22,8 @@ extension IETF.RFC.`8017`.PrivateKey {
             key: IETF.RFC.`8017`.Key,
             modulus: Residue.Modulus
         ) throws(Residue.Error) {
-            let p = Array(prime1.drop { $0 == 0 })
-            let q = Array(prime2.drop { $0 == 0 })
+            let p = IETF.RFC.`8017`.significant(prime1)
+            let q = IETF.RFC.`8017`.significant(prime2)
             guard try IETF.RFC.`8017`.product(p, q, is: key.octets),
                 let first = Half(prime: p, exponent: exponents.0, key: key),
                 let second = Half(prime: q, exponent: exponents.1, key: key),

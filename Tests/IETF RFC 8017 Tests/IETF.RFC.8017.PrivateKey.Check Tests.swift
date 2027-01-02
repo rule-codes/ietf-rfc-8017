@@ -112,6 +112,16 @@ struct Parts {
         }
     }
 
+    @Test(arguments: [0, 1, 9])
+    func `zeros before a prime change nothing`(count: Int) {
+        let parts = Parts()
+        var padded = parts
+        padded.prime1 = [UInt8](repeating: 0, count: count) + parts.prime1.drop { $0 == 0 }
+        padded.prime2 = [UInt8](repeating: 0, count: count) + parts.prime2.drop { $0 == 0 }
+        #expect(padded.key != nil)
+        #expect(padded.key == parts.key)
+    }
+
     @Test
     func `a private key refuses a modulus that is no public key`() {
         var changed = Parts()

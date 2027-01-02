@@ -15,6 +15,10 @@ extension IETF.RFC.`8017` {
         }
     }
 
+    static func significant(_ value: [UInt8]) -> [UInt8] {
+        Array(value.drop { CPU.Secret.release((UInt16($0) &- 1) >> 8) != 0 })
+    }
+
     static func exponent(_ value: [UInt8], below bound: [UInt8]) -> [UInt8]? {
         let (value, bound) = (secret(value), secret(bound))
         var excess: UInt8 = 0
