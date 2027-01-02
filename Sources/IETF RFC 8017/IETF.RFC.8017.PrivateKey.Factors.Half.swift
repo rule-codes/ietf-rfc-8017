@@ -1,3 +1,4 @@
+internal import Byte
 internal import CPU
 internal import Residue
 
@@ -19,7 +20,7 @@ extension IETF.RFC.`8017`.PrivateKey.Factors.Half {
         var span = order.mutableSpan
         IETF.RFC.`8017`.update(&span, with: [0xfe]) { byte, even in byte & even }
         guard let exponent = IETF.RFC.`8017`.exponent(exponent, below: order),
-            IETF.RFC.`8017`.inverse(exponent, of: key.exponent.magnitude.bytes, modulo: order)
+            IETF.RFC.`8017`.inverse(exponent, of: key.exponent.magnitude.bytes.map({ $0.bitPattern }), modulo: order)
         else { return nil }
         self.modulus = modulus
         self.exponent = exponent

@@ -1,10 +1,11 @@
+internal import Byte
 internal import CPU
 
 extension IETF.RFC.`8017` {
 
     static func verification(_ signature: [UInt8], key: Key) -> Integer? {
         guard signature.count == key.length else { return nil }
-        let s = Integer(Integer.Natural(bigEndian: signature))
+        let s = Integer(Integer.Natural(bigEndian: [Byte](bitPatterns: signature)))
         guard s < key.modulus else { return nil }
         return matching { () throws(Integer.Error) in try s.power(key.exponent, modulo: key.modulus) }
     }

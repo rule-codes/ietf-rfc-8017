@@ -1,3 +1,4 @@
+import Byte
 import IETF_RFC_8017
 import Testing
 
@@ -192,13 +193,13 @@ import Testing
             #expect(!scheme.verify(Array(signature.dropLast()), for: Parts.message, key: key.publicKey))
             #expect(!scheme.verify([0] + signature, for: Parts.message, key: key.publicKey))
             let value = Parts.number(signature)
-            if let above = (value + modulus).magnitude.bytes(count: 64) {
+            if let above = (value + modulus).magnitude.bytes(count: 64)?.map(\.bitPattern) {
                 #expect(!scheme.verify(above, for: Parts.message, key: key.publicKey))
                 raised += 1
             }
             let encoded = try value.power(key.publicKey.exponent, modulo: modulus) + (.one << 511)
             if encoded < modulus {
-                let bytes = try encoded.power(Parts.number(parts.privateExponent), modulo: modulus).magnitude.bytes(count: 64)
+                let bytes = try encoded.power(Parts.number(parts.privateExponent), modulo: modulus).magnitude.bytes(count: 64)?.map(\.bitPattern)
                 #expect(!scheme.verify(try #require(bytes), for: Parts.message, key: key.publicKey))
                 forged += 1
             }

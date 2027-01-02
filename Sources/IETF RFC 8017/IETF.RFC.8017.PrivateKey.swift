@@ -24,7 +24,8 @@ extension IETF.RFC.`8017` {
                 let d = IETF.RFC.`8017`.exponent(privateExponent, below: key.octets)
             else { return nil }
             let two = Residue(bigEndian: ([2] as [UInt8]).span, modulo: n)
-            let restored = two.power(key.exponent.magnitude.bytes.span).power(d.span)
+            let exponent = key.exponent.magnitude.bytes.map({ $0.bitPattern })
+            let restored = two.power(exponent.span).power(d.span)
             guard
                 IETF.RFC.`8017`.matching({ () throws(Residue.Error) in try restored.equals(two).released }) == true
             else { return nil }
@@ -74,10 +75,10 @@ extension IETF.RFC.`8017` {
         key: PrivateKey,
         using generator: inout some RandomNumberGenerator
     ) -> [UInt8]? {
-        guard Integer(Integer.Natural(bigEndian: encoded)) < key.publicKey.modulus else { return nil }
+        guard Integer(Integer.Natural(bigEndian: [Byte](bitPatterns: encoded))) < key.publicKey.modulus else { return nil }
         let blinding = [UInt8].random(count: 16, using: &generator)
-        let exponent = key.publicKey.exponent.magnitude.bytes
-        let half = ((key.publicKey.modulus + .one) >> 1).magnitude.bytes
+        let exponent = key.publicKey.exponent.magnitude.bytes.map({ $0.bitPattern })
+        let half = ((key.publicKey.modulus + .one) >> 1).magnitude.bytes.map({ $0.bitPattern })
         return matching { () throws(Residue.Error) in
             try signing(encoded, key: key, exponent: exponent, half: half, blinding: blinding)
         }

@@ -1,3 +1,4 @@
+internal import Byte
 extension IETF.RFC.`8017`.RSASSA {
 
     @frozen public struct PKCS1 {
@@ -14,7 +15,7 @@ extension IETF.RFC.`8017`.RSASSA.PKCS1 {
 
     public func verify(_ signature: [UInt8], for message: [UInt8], key: IETF.RFC.`8017`.Key) -> Bool {
         guard let m = IETF.RFC.`8017`.verification(signature, key: key),
-            let encoded = m.magnitude.bytes(count: key.length),
+            let encoded = m.magnitude.bytes(count: key.length)?.map({ $0.bitPattern }),
             let expected = encoding(message, length: key.length)
         else { return false }
         return IETF.RFC.`8017`.equal(encoded, expected)

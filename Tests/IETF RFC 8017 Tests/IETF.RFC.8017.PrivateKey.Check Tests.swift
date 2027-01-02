@@ -1,3 +1,4 @@
+import Byte
 import CPU
 import IETF_RFC_8017
 import ISO_8825_1
@@ -41,7 +42,7 @@ struct Parts {
         }
     }
 
-    static func number(_ bytes: some BidirectionalCollection<UInt8>) -> Integer { Integer(Integer.Natural(bigEndian: bytes)) }
+    static func number(_ bytes: some BidirectionalCollection<UInt8>) -> Integer { Integer(Integer.Natural(bigEndian: [Byte](bitPatterns: bytes))) }
 }
 
 @Suite struct `IETF.RFC.8017.PrivateKey.Check Tests` {
@@ -54,7 +55,7 @@ struct Parts {
         let exponent = Parts.number(parts.exponent1)
         for other in [.zero, .one, order - .one, order, order + .one, exponent - .one, exponent + .one, exponent + order] as [Integer] {
             var changed = parts
-            changed.exponent1 = other.magnitude.bytes
+            changed.exponent1 = other.magnitude.bytes.map(\.bitPattern)
             #expect(changed.key == nil, "\(other)")
         }
         var padded = parts
@@ -84,8 +85,8 @@ struct Parts {
         let candidates = stride(from: 0xff_ffff, to: 0xff_0000, by: -2).lazy.map { Integer($0) }
         let exponent = try #require(candidates.first { Integer.gcd($0, period) == .one })
         #expect(exponent > last)
-        changed.privateExponent = exponent.magnitude.bytes
-        changed.publicExponent = try #require(try exponent.inverse(modulo: period)).magnitude.bytes
+        changed.privateExponent = exponent.magnitude.bytes.map(\.bitPattern)
+        changed.publicExponent = try #require(try exponent.inverse(modulo: period)).magnitude.bytes.map(\.bitPattern)
         let key = try #require(changed.bare)
         let scheme = IETF.RFC.`8017`.RSASSA.PKCS1(.sha256)
         let signature = try #require(scheme.sign(Parts.message, key: key))
@@ -96,7 +97,7 @@ struct Parts {
     func `a private key refuses primes whose product is the modulus only modulo a smaller number`(bits: Int) {
         var changed = Parts()
         let other = Parts.number(changed.modulus) - ((.one << bits) + .one) * Integer(2)
-        changed.modulus = other.magnitude.bytes
+        changed.modulus = other.magnitude.bytes.map(\.bitPattern)
         #expect(IETF.RFC.`8017`.Key(modulus: changed.modulus, exponent: changed.publicExponent) != nil)
         #expect(changed.key == nil)
     }
@@ -127,7 +128,7 @@ struct Parts {
         let key = try #require(parts.bare)
         let period = Integer.lcm(Parts.number(parts.prime1) - .one, Parts.number(parts.prime2) - .one)
         var other = parts
-        other.privateExponent = (Parts.number(parts.privateExponent) + period).magnitude.bytes
+        other.privateExponent = (Parts.number(parts.privateExponent) + period).magnitude.bytes.map(\.bitPattern)
         #expect(try #require(other.bare) != key)
         #expect(try #require(other.bare).publicKey == key.publicKey)
         #expect(try IETF.RFC.`8017`.PrivateKey(derEncoded: `IETF.RFC.8017 Tests`.Test.Unit.privateKey) != key)

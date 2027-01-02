@@ -1,3 +1,4 @@
+internal import Byte
 public import ISO_8824_1
 public import ISO_8825_1
 
@@ -19,7 +20,7 @@ extension IETF.RFC.`8017`.Key: ISO.`8825`.`1`.DER.Parseable {
 extension IETF.RFC.`8017`.Key: ISO.`8825`.`1`.DER.Serializable {
 
     public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) {
-        let (modulus, exponent) = (octets, exponent.magnitude.bytes)
+        let (modulus, exponent) = (octets, exponent.magnitude.bytes.map({ $0.bitPattern }))
         try coder.appendConstructedNode(identifier: .sequence) {
             (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
             try coder.serialize(ArraySlice(modulus))
