@@ -1,12 +1,5 @@
 [
   {
-    "place": "Sources/IETF RFC 8017/IETF.RFC.8017.PrivateKey.Check.swift update index",
-    "digest": "019f824bed7f345c-465b5df2f14ac7d7",
-    "claim": "safe",
-    "reason": "`index` comes from `product.indices` in the head of the loop, and a write of one byte never changes the length of a `MutableSpan`, so it stays in bounds.",
-    "writer": 9847
-  },
-  {
     "place": "Sources/IETF RFC 8017/IETF.RFC.8017.Key+ISO 8825.swift IETF.RFC.`8017`.Key.der unrun",
     "digest": "e6b2e1c4ce817354",
     "claim": "unreachable",
