@@ -36,9 +36,21 @@ extension IETF.RFC.`8017`.Algorithm {
             try Self.null(parameters)
             self = .pkcs1(.init(.sha512))
 
+        case IETF.RFC.`8017`.Identifier.sha224WithRSAEncryption:
+            try Self.null(parameters)
+            self = .pkcs1(.init(.sha224))
+
+        case IETF.RFC.`8017`.Identifier.sha512_224WithRSAEncryption:
+            try Self.null(parameters)
+            self = .pkcs1(.init(.sha512_224))
+
+        case IETF.RFC.`8017`.Identifier.sha512_256WithRSAEncryption:
+            try Self.null(parameters)
+            self = .pkcs1(.init(.sha512_256))
+
         case IETF.RFC.`8017`.Identifier.rsassaPSS:
             guard let parameters else {
-                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RSASSA-PSS default parameters name SHA-1")
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RSASSA-PSS parameters must be present")
             }
             self = .pss(try IETF.RFC.`8017`.RSASSA.PSS(derEncoded: parameters))
 

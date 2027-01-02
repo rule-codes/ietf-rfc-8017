@@ -14,8 +14,8 @@ import Testing
     }
 
     @Test
-    func `RSASSA-PSS parameters name SHA-256, SHA-384 or SHA-512 and MGF1 with the same hash`() throws {
-        for (hash, length) in [("201", 32), ("202", 48), ("203", 64)] {
+    func `RSASSA-PSS parameters name a SHA-2 hash and MGF1 with the same hash`() throws {
+        for (hash, length) in [("201", 32), ("202", 48), ("203", 64), ("204", 28), ("205", 28), ("206", 32)] {
             guard case .pss(let scheme) = try IETF.RFC.`8017`.Algorithm(derEncoded: Self.parameters(hash: hash, salt: "15")) else {
                 Issue.record("expected RSASSA-PSS")
                 continue
@@ -24,13 +24,36 @@ import Testing
             #expect(scheme.saltLength == 21)
         }
         for refused in [
-            Self.parameters(hash: "204", salt: "15"),
+            Self.parameters(hash: "207", salt: "15"),
             Self.parameters(hash: "201", function: "09", salt: "15"),
             Self.parameters(hash: "201", mask: "202", salt: "15"),
             Self.parameters(hash: "201", salt: "ff"),
         ] {
             #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`8017`.Algorithm(derEncoded: refused) }
         }
+    }
+
+    @Test
+    func `RSASSA-PSS parameters left empty name SHA-1, and SHA-1 written out is refused`() throws {
+        let name = "06092a864886f70d01010a"
+        guard case .pss(let scheme) = try IETF.RFC.`8017`.Algorithm(derEncoded: hex("300d" + name + "3000")) else {
+            Issue.record("expected RSASSA-PSS")
+            return
+        }
+        #expect(scheme.hash.outputLength == 20)
+        #expect(scheme.saltLength == 20)
+        let written = hex("3018" + name + "300ba009300706052b0e03021a")
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`8017`.Algorithm(derEncoded: written) }
+    }
+
+    @Test(arguments: [("0e", 28), ("0f", 28), ("10", 32)])
+    func `a PKCS #1 v1.5 signature algorithm names a SHA-224 or SHA-512 truncated hash`(identifier: String, length: Int) throws {
+        let name = "06092a864886f70d0101" + identifier
+        guard case .pkcs1(let scheme) = try IETF.RFC.`8017`.Algorithm(derEncoded: hex("300d" + name + "0500")) else {
+            Issue.record("expected a PKCS #1 v1.5 signature algorithm")
+            return
+        }
+        #expect(scheme.hash.outputLength == length)
     }
 
     @Test

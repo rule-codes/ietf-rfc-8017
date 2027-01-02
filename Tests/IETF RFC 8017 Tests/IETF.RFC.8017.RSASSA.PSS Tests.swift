@@ -232,6 +232,10 @@ import Testing
             Wycheproof.Table("pss4096Sha512Mgf132", Wycheproof.PSS.pss4096Sha512Mgf132),
             Wycheproof.Table("pss4096Sha512Mgf164Params", Wycheproof.PSS.pss4096Sha512Mgf164Params),
             Wycheproof.Table("pss4096Sha512Mgf164", Wycheproof.PSS.pss4096Sha512Mgf164),
+            Wycheproof.Table("pss2048Sha1Mgf120Params", Wycheproof.PSS.pss2048Sha1Mgf120Params),
+            Wycheproof.Table("pss2048Sha1Mgf120", Wycheproof.PSS.pss2048Sha1Mgf120),
+            Wycheproof.Table("pss2048Sha512_224Mgf128", Wycheproof.PSS.pss2048Sha512_224Mgf128),
+            Wycheproof.Table("pss2048Sha512_256Mgf132", Wycheproof.PSS.pss2048Sha512_256Mgf132),
             Wycheproof.Table("pssMiscParams", Wycheproof.PSS.pssMiscParams),
             Wycheproof.Table("pssMisc", Wycheproof.PSS.pssMisc),
         ]

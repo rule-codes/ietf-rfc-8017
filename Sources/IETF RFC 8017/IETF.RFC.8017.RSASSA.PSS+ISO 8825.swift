@@ -41,17 +41,25 @@ extension IETF.RFC.`8017`.RSASSA.PSS: ISO.`8825`.`1`.DER.Parseable {
                 }
                 return trailer
             }
+            guard hash != IETF.RFC.`8017`.Identifier.sha1, mask != IETF.RFC.`8017`.Identifier.sha1 else {
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "DER leaves out the default RSASSA-PSS hash, SHA-1")
+            }
+            let named = hash ?? IETF.RFC.`8017`.Identifier.sha1
+            guard (mask ?? IETF.RFC.`8017`.Identifier.sha1) == named else {
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RSASSA-PSS MGF1 hash must be the message hash")
+            }
             let function: IETF.RFC.`8017`.Hash
-            switch hash {
+            switch named {
+            case IETF.RFC.`8017`.Identifier.sha1: function = .sha1
+            case IETF.RFC.`8017`.Identifier.sha224: function = .sha224
             case IETF.RFC.`8017`.Identifier.sha256: function = .sha256
             case IETF.RFC.`8017`.Identifier.sha384: function = .sha384
             case IETF.RFC.`8017`.Identifier.sha512: function = .sha512
+            case IETF.RFC.`8017`.Identifier.sha512_224: function = .sha512_224
+            case IETF.RFC.`8017`.Identifier.sha512_256: function = .sha512_256
 
             default:
-                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RSASSA-PSS hash must be SHA-256, SHA-384 or SHA-512")
-            }
-            guard mask == hash else {
-                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RSASSA-PSS MGF1 hash must be the message hash")
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RSASSA-PSS hash must be one of RFC 8017")
             }
             guard let salt = UInt(exactly: salt) else {
                 throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RSASSA-PSS salt length must not be negative")
